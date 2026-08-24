@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>smartclip Europe GmbH — The Recruiting Challenge</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --white:#FFFFFF;
+  --ink:#0A0A0A;
+  --muted:#68696C;
+  --border:#E6E6E6;
+  --bg-soft:#F7F7F7;
+  --cyan:#09F1F4;
+  --magenta:#E474FF;
+  --red:#E2001A;
+  --red-soft:#FDE6E4;
+  --gradient: linear-gradient(276.82deg, #09f1f4 8.85%, #e474ff 92.63%);
+  --font-display:'Manrope', sans-serif;
+  --font-body:'Inter', -apple-system, sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--white);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:var(--font-display); font-weight:800; letter-spacing:-0.02em; margin:0;}
+p{margin:0;}
+button{font-family:inherit; cursor:pointer;}
+textarea,input[type=text]{font-family:inherit;}
+
+.gradient-text{
+  background:var(--gradient);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+}
+
+/* ---------- APP SHELL ---------- */
+.app{max-width:880px; margin:0 auto; padding:0 24px 80px 24px;}
+
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:22px 0 18px 0;}
+.brand{font-family:var(--font-display); font-weight:800; font-size:14px; letter-spacing:-0.01em; color:var(--ink);}
+.brand span{color:var(--muted); font-weight:600; font-size:12.5px; margin-left:6px;}
+
+/* ---------- MISSION PATH ---------- */
+.path-wrap{padding:6px 0 34px 0;}
+.path{display:flex; align-items:center;}
+.path-node{display:flex; flex-direction:column; align-items:center; gap:8px; flex:1; position:relative;}
+.path-dot{
+  width:34px; height:34px; border-radius:50%; background:var(--white);
+  border:2px solid var(--border); display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:12px; font-weight:800; color:var(--muted);
+  transition:all .3s ease; z-index:2;
+}
+.path-node.done .path-dot{background:var(--ink); border-color:var(--ink); color:#fff;}
+.path-node.active .path-dot{background:var(--gradient); border-color:transparent; color:#0A0A0A; transform:scale(1.15);}
+.path-label{font-family:var(--font-display); font-size:10.5px; letter-spacing:0.06em; color:var(--muted); text-transform:uppercase; font-weight:700;}
+.path-node.active .path-label, .path-node.done .path-label{color:var(--ink);}
+.path-line{position:absolute; top:17px; left:50%; width:100%; height:2px; background:var(--border); z-index:1;}
+.path-node.done .path-line{background:var(--ink);}
+.path-node:last-child .path-line{display:none;}
+
+/* ---------- SCREENS ---------- */
+.screen{display:none;}
+.screen.active{display:block; animation:fadeIn .35s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+.eyebrow{
+  font-family:var(--font-display); font-size:12px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:10px; display:block;
+}
+.headline{font-size:clamp(28px,4vw,42px); margin-bottom:10px; line-height:1.08;}
+.subhead{font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--muted); margin-bottom:22px;}
+.body-text{font-size:15.5px; color:#333; max-width:62ch; margin-bottom:8px;}
+.body-text + .body-text{margin-top:10px;}
+.body-text b{color:var(--ink);}
+
+.card{background:var(--white); border:1px solid var(--border); border-radius:16px; padding:26px 28px; margin-bottom:18px;}
+
+/* ---------- INTRO ---------- */
+.intro-card{background:var(--white); border:1px solid var(--border); border-radius:20px; padding:44px 40px; margin-top:8px;}
+.time-chip{
+  display:inline-flex; align-items:center; gap:6px; font-family:var(--font-display); font-weight:700; font-size:12.5px;
+  background:var(--bg-soft); color:var(--ink); padding:7px 13px; border-radius:999px; margin:18px 0; border:1px solid var(--border);
+}
+.mission-list{list-style:none; padding:0; margin:20px 0; display:grid; gap:10px;}
+.mission-list li{
+  display:flex; align-items:baseline; gap:12px; font-family:var(--font-display); font-weight:700; font-size:13.5px; color:var(--muted);
+  padding:12px 14px; background:var(--bg-soft); border-radius:10px; border:1px solid var(--border);
+}
+.mission-list b{color:var(--ink); font-size:14px;}
+.note-box{font-size:13.5px; color:var(--muted); font-style:italic; margin:16px 0 26px 0;}
+
+/* ---------- BUTTONS ---------- */
+.btn{font-family:var(--font-display); font-weight:800; font-size:14.5px; padding:13px 26px; border-radius:11px; border:none; transition:transform .15s ease, filter .15s ease;}
+.btn-primary{background:var(--red); color:#fff;}
+.btn-primary:hover{filter:brightness(1.08); transform:translateY(-1px);}
+.btn-primary:disabled{background:#EDEDED; color:#A6A6A6; cursor:not-allowed; transform:none;}
+.btn-ghost{background:transparent; color:var(--muted); border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--ink); color:var(--ink);}
+.nav-row{display:flex; justify-content:space-between; align-items:center; margin-top:26px;}
+.hint{font-family:var(--font-display); font-size:12px; font-weight:700; color:var(--red); margin-top:8px; min-height:16px;}
+
+/* ---------- AI POLICY ---------- */
+.privacy-box{background:var(--ink); color:var(--white); border-radius:14px; padding:22px 24px; margin:20px 0;}
+.privacy-box h3{font-size:13px; font-family:var(--font-display); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px; color:var(--cyan);}
+.privacy-box p{font-size:14.5px; color:#EDEDED;}
+.reflect-box{background:var(--bg-soft); border:1px solid var(--border); border-radius:14px; padding:20px 22px; margin:18px 0;}
+.reflect-box h3{font-family:var(--font-display); font-size:15px; margin-bottom:8px;}
+
+/* ---------- CANDIDATE CARDS ---------- */
+.candidate-grid{display:grid; gap:14px;}
+.candidate{background:var(--white); border:1px solid var(--border); border-radius:16px; padding:20px 22px; cursor:pointer; transition:border-color .15s ease, box-shadow .15s ease; position:relative;}
+.candidate:hover{border-color:var(--ink);}
+.candidate.selected{border-color:transparent; box-shadow:0 0 0 2px var(--magenta) inset, 0 0 0 4px #fff inset, 0 4px 18px rgba(228,116,255,0.18);}
+.cand-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:8px;}
+.cand-name{font-family:var(--font-display); font-size:19px; font-weight:800;}
+.cand-tag{font-family:var(--font-display); font-weight:700; font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em;}
+.rank-badge{width:28px; height:28px; border-radius:50%; background:var(--gradient); color:#0A0A0A; font-family:var(--font-display); font-weight:800; font-size:13px; display:none; align-items:center; justify-content:center; flex-shrink:0;}
+.candidate.selected .rank-badge{display:flex;}
+.cand-role{font-size:13.5px; color:var(--muted); margin-bottom:10px;}
+.chip-row{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+.chip{font-family:var(--font-display); font-weight:700; font-size:11px; letter-spacing:0.02em; text-transform:uppercase; background:var(--bg-soft); border:1px solid var(--border); padding:4px 9px; border-radius:6px; color:#3c3c3c;}
+.cand-detail{font-size:13.5px; color:#3c3c3c;}
+.cand-detail p{margin-bottom:6px;}
+.select-note{font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--muted); margin:14px 0 4px 0;}
+
+/* ---------- FORM ELEMENTS ---------- */
+label.field-label{display:block; font-family:var(--font-display); font-weight:700; font-size:12.5px; letter-spacing:0.02em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+textarea, input[type=text]{width:100%; background:var(--bg-soft); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:14.5px; color:var(--ink); resize:vertical;}
+textarea{min-height:100px;}
+textarea:focus, input[type=text]:focus{outline:none; border-color:var(--magenta);}
+.field-group{margin-bottom:20px;}
+.char-counter{font-family:var(--font-display); font-weight:700; font-size:11.5px; color:var(--muted); text-align:right; margin-top:6px;}
+.char-counter.over{color:var(--red);}
+
+/* ---------- CRITERIA CARDS ---------- */
+.criteria-list{display:grid; gap:12px; margin-bottom:14px;}
+.criterion-card{background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:grid; grid-template-columns:1fr auto; gap:10px; align-items:start;}
+.criterion-card .inputs{display:grid; gap:8px;}
+.remove-btn{background:none; border:none; color:var(--muted); font-size:16px; padding:4px 8px; border-radius:6px;}
+.remove-btn:hover{color:var(--red); background:var(--red-soft);}
+.add-btn{font-family:var(--font-display); font-weight:700; font-size:12.5px; background:transparent; border:1px dashed var(--border); color:var(--ink); padding:10px 16px; border-radius:10px; width:100%;}
+.add-btn:hover{border-color:var(--ink);}
+
+/* ---------- AI FLOW VISUAL ---------- */
+.ai-flow{display:flex; align-items:center; gap:8px; margin:6px 0 22px 0; flex-wrap:wrap;}
+.ai-flow-step{font-family:var(--font-display); font-weight:800; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; padding:6px 12px; border-radius:999px; background:var(--bg-soft); color:var(--ink); border:1px solid var(--border);}
+.ai-flow-step.human{background:var(--ink); color:#fff;}
+.ai-flow-arrow{color:var(--muted); font-size:13px;}
+
+/* ---------- CHAT BUBBLE ---------- */
+.chat-bubble{background:var(--bg-soft); border:1px solid var(--border); border-radius:16px 16px 16px 4px; padding:14px 18px; max-width:70%; font-size:14.5px; color:#333; margin-bottom:22px;}
+
+/* ---------- TIMELINE ---------- */
+.timeline{margin:18px 0 24px 0;}
+.tl-item{display:flex; gap:14px; margin-bottom:14px;}
+.tl-time{font-family:var(--font-display); font-weight:800; font-size:12.5px; color:var(--muted); width:52px; flex-shrink:0; padding-top:2px;}
+.tl-msg{background:var(--white); border:1px solid var(--border); border-radius:12px; padding:12px 16px; font-size:14px;}
+.tl-msg.alert{border-color:#F3B9B0; background:var(--red-soft); color:#9C1710;}
+
+/* ---------- TOGGLE ---------- */
+.toggle-row{display:flex; gap:10px; margin-bottom:18px;}
+.toggle-btn{flex:1; padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--white); font-family:var(--font-display); font-weight:800; font-size:13.5px; color:var(--muted); text-align:center;}
+.toggle-btn.active{border-color:transparent; background:var(--gradient); color:#0A0A0A;}
+
+/* ---------- FINAL ---------- */
+.final-wrap{text-align:center; padding:50px 20px 20px 20px;}
+.final-wrap h1{font-size:38px; margin-bottom:14px;}
+.final-wrap p{max-width:52ch; margin:0 auto 14px auto; color:#333; font-size:15.5px;}
+.download-note{font-size:12.5px; color:var(--muted); max-width:44ch; margin:16px auto 0 auto;}
+
+/* ---------- ANSWERS SUMMARY ---------- */
+.summary-wrap{text-align:left; margin-top:40px; border-top:1px solid var(--border); padding-top:30px;}
+.summary-heading{font-family:var(--font-display); font-size:12px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--red); margin:30px 0 6px 0;}
+.summary-heading:first-child{margin-top:0;}
+.summary-q{font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--ink); margin:16px 0 4px 0;}
+.summary-a{font-size:14.5px; color:#333; white-space:pre-wrap; margin:0;}
+.summary-a.empty{color:#B5B5B5; font-style:italic;}
+</style>
+</head>
+<body>
+
+<div class="app" id="candidateApp">
+  <div class="topbar">
+    <div class="brand">smartclip Europe GmbH <span>· Recruiting Challenge</span></div>
+  </div>
+
+  <div class="path-wrap" id="pathWrap">
+    <div class="path" id="pathTrack"></div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-card">
+      <span class="eyebrow">The Recruiting Challenge</span>
+      <h1 class="headline">Find the right people.<br>Create <span class="gradient-text">great experiences</span>.<br>Use AI wisely.</h1>
+      <p class="subhead">Welcome to your Recruiting Challenge at smartclip Europe GmbH.</p>
+      <p class="body-text">smartclip is RTL Group's adtech development unit — we build the ad server and audience data infrastructure that power TV, video and audio advertising for Europe's biggest broadcasters, right here out of Hamburg.</p>
+      <p class="body-text">Imagine you're joining us as a Working Student in Talent Acquisition. Your mission isn't simply to find people who can do the job. It's to figure out who you'd talk to, how you'd approach them, how you'd create a great candidate experience — and where AI can help without replacing your own judgment.</p>
+      <div class="time-chip">⏱ Estimated time: 60–75 min</div>
+      <ul class="mission-list">
+        <li><span>01</span><b>SCREEN</b> — Who gets the interview?</li>
+        <li><span>02</span><b>SOURCE</b> — Reach people who aren't looking.</li>
+        <li><span>03</span><b>EXPERIENCE</b> — When it gets messy, this is what counts.</li>
+        <li><span>04</span><b>IMPROVE</b> — Make the process a little better.</li>
+      </ul>
+      <p class="note-box">There are no perfect answers. We want to understand how you think.</p>
+      <button class="btn btn-primary" onclick="goTo(1)">Start the challenge →</button>
+    </div>
+  </div>
+
+  <!-- AI POLICY + DISCOVERY -->
+  <div class="screen" id="screen-ai-policy">
+    <div class="card">
+      <span class="eyebrow">Before we start</span>
+      <h2 class="headline" style="font-size:28px;">🤖 AI is allowed.</h2>
+      <p class="body-text">Yes, really. You may use ChatGPT, Claude, Gemini or any other AI tool throughout this challenge. We don't expect you to pretend AI doesn't exist. We want to see whether you use it thoughtfully — and whether you know its limits.</p>
+
+      <div class="privacy-box">
+        <h3>A quick heads-up</h3>
+        <p>Every candidate profile you'll see in this challenge — Mission 1's five profiles included — is completely fictional. Built so you can experiment freely, without worrying about anyone real.</p>
+      </div>
+
+      <div class="reflect-box">
+        <h3>But imagine, for a second, that they were real.</h3>
+        <p class="body-text" style="margin-bottom:14px;">You're about to screen five candidate profiles. Picture, just for this one question, that they belonged to real people who'd trusted smartclip with their data — CVs, contact details, career history.</p>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label">What's the one thing you'd never do with real candidate data in a public AI tool — and why?</label>
+          <textarea id="privacy-principle" placeholder="Take your best shot — there's no script to follow here."></textarea>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goTo(0)">← Back</button>
+        <button class="btn btn-primary" onclick="goTo(2)">Got it — let's go →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISSION 1a: CANDIDATES -->
+  <div class="screen" id="screen-m1-candidates">
+    <span class="eyebrow">Mission 1 · Screen</span>
+    <h2 class="headline" style="font-size:30px;">Who gets the interview?</h2>
+    <p class="subhead">50 applications. 3 interview slots. One decision.</p>
+    <p class="body-text" style="margin-bottom:20px;">You're hiring a Data Engineer. 50 applications came in, the hiring manager has time for three interviews. Five profiles made it to your shortlist.</p>
+    <div class="candidate-grid" id="candidateGrid"></div>
+    <p class="select-note" id="selectNote">Pick exactly <b>3</b> candidates — the order you click determines the ranking (1 = your first pick).</p>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" id="btn-m1-candidates" onclick="goTo(3)" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 1b: REASONING -->
+  <div class="screen" id="screen-m1-reasoning">
+    <span class="eyebrow">Mission 1 · Screen</span>
+    <h2 class="headline" style="font-size:28px;">Why these three?</h2>
+    <div class="field-group">
+      <label class="field-label">Your reasoning</label>
+      <textarea id="input-reasoning" placeholder="Why these three, in this order?"></textarea>
+    </div>
+    <label class="field-label">Your screening criteria (3–5)</label>
+    <div class="criteria-list" id="criteriaList"></div>
+    <button class="add-btn" id="addCriterionBtn" onclick="addCriterion()">+ Add criterion</button>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 1c: AI REFLECTION -->
+  <div class="screen" id="screen-m1-ai">
+    <span class="eyebrow">Mission 1 · Reflection</span>
+    <h2 class="headline" style="font-size:28px;">🤖 Where would you use AI?</h2>
+    <div class="field-group">
+      <label class="field-label">If you were really screening 50 applications, where could AI help you?</label>
+      <textarea id="ai-help"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">What would you NOT delegate to AI?</label>
+      <textarea id="ai-not-delegate"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">What would you need to check before putting candidate information into an AI tool?</label>
+      <textarea id="ai-check"></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(5)">On to Mission 2 →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 2a: OUTREACH -->
+  <div class="screen" id="screen-m2-outreach">
+    <span class="eyebrow">Mission 2 · Source</span>
+    <h2 class="headline" style="font-size:30px;">Make them want to talk to us.</h2>
+    <p class="subhead">Your candidate isn't looking. That's the point.</p>
+    <p class="body-text" style="margin-bottom:20px;">You find a promising Data Engineer on LinkedIn. They're not actively job-hunting. Your first message has to earn their attention. Write your LinkedIn outreach message — include a short introduction, why you're reaching out, a quick pitch for the role/company, and a clear call to action.</p>
+    <div class="field-group">
+      <textarea id="outreach-msg" style="min-height:160px;"></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(4)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 2b: AI PROMPT + REPLY -->
+  <div class="screen" id="screen-m2-ai">
+    <span class="eyebrow">Mission 2 · Source</span>
+    <h2 class="headline" style="font-size:28px;">Don't just use AI. Brief it.</h2>
+    <p class="body-text" style="margin-bottom:16px;">Imagine you want AI to help you create a first draft.</p>
+    <div class="ai-flow">
+      <span class="ai-flow-step">AI Draft</span><span class="ai-flow-arrow">→</span>
+      <span class="ai-flow-step human">Human Judgment</span><span class="ai-flow-arrow">→</span>
+      <span class="ai-flow-step">Final Message</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label">What prompt would you give the AI?</label>
+      <textarea id="ai-prompt"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">What would you actually send to the candidate?</label>
+      <textarea id="ai-sent"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">What did you change — and why?</label>
+      <textarea id="ai-changed"></textarea>
+    </div>
+
+    <label class="field-label" style="margin-top:6px;">The candidate's reply</label>
+    <div class="chat-bubble">"Thanks for reaching out! The role sounds interesting. Could you tell me a little more about it?"</div>
+    <div class="field-group">
+      <label class="field-label">Keep the conversation going</label>
+      <textarea id="candidate-reply" placeholder="The goal isn't to paste the job description…"></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(5)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(7)">On to Mission 3 →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 3a: EXPERIENCE -->
+  <div class="screen" id="screen-m3-experience">
+    <span class="eyebrow">Mission 3 · Experience</span>
+    <h2 class="headline" style="font-size:30px;">The interview is in 20 minutes.</h2>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-time">09:40</div><div class="tl-msg alert">The hiring manager messages you: "Something came up. I can't make it at 10. Can we move it to Thursday?"</div></div>
+      <div class="tl-item"><div class="tl-time">10:00</div><div class="tl-msg">The candidate's interview slot — she hasn't been told yet.</div></div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">What do you do now? (step by step)</label>
+      <textarea id="exp-what" style="min-height:130px;"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">When does a small operational mistake become a bad candidate experience?</label>
+      <textarea id="exp-when-bad"></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(6)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(8)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 3b: AI + PRIVACY -->
+  <div class="screen" id="screen-m3-ai">
+    <span class="eyebrow">Mission 3 · Experience</span>
+    <h2 class="headline" style="font-size:28px;">Would you ask AI?</h2>
+    <p class="body-text" style="margin-bottom:18px;">You have five minutes before you need to contact the candidate. You could ask AI: "Write me a message to a candidate whose interview needs to be rescheduled."</p>
+    <div class="toggle-row">
+      <button class="toggle-btn" id="toggle-yes" onclick="setAiPrivacy(true)">YES</button>
+      <button class="toggle-btn" id="toggle-no" onclick="setAiPrivacy(false)">NO</button>
+    </div>
+    <div id="privacy-yes-block" style="display:none;">
+      <div class="field-group"><label class="field-label">What information would you provide?</label><textarea id="p-provide"></textarea></div>
+      <div class="field-group"><label class="field-label">What information would you leave out?</label><textarea id="p-leaveout"></textarea></div>
+      <div class="field-group"><label class="field-label">What would you check before sending?</label><textarea id="p-check"></textarea></div>
+    </div>
+    <div id="privacy-no-block" style="display:none;">
+      <div class="field-group"><label class="field-label">Why not?</label><textarea id="p-why-not"></textarea></div>
+      <div class="field-group"><label class="field-label">Which other recruiting task WOULD you use AI for?</label><textarea id="p-other-task"></textarea></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(7)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(9)">On to Mission 4 →</button>
+    </div>
+  </div>
+
+  <!-- MISSION 4: IMPROVE -->
+  <div class="screen" id="screen-m4-improve">
+    <span class="eyebrow">Mission 4 · Improve</span>
+    <h2 class="headline" style="font-size:30px;">There must be a better way.</h2>
+    <p class="body-text" style="margin-bottom:18px;">You've been on the recruiting team for three months. Your manager hands you a task you've already done several times. You think: "There must be a faster, better way to do this."</p>
+    <div class="field-group">
+      <label class="field-label">What do you actually do?</label>
+      <textarea id="improve-what"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">If you could automate ONE repetitive recruiting task tomorrow, what would it be?</label>
+      <textarea id="improve-task"></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Why that one?</label>
+      <textarea id="improve-why"></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" onclick="goTo(8)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(10)">Finish the challenge →</button>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="screen" id="screen-final">
+    <div class="final-wrap">
+      <h1>Challenge complete. <span class="gradient-text">🎉</span></h1>
+      <p>You made it. Below is everything you answered — take a look together, and we'll talk it through.</p>
+      <button class="btn btn-primary" id="downloadBtn" onclick="downloadDoc()">Download as Word document ↓</button>
+      <p class="download-note">Saves everything below as a formatted .doc file, ready to open in Word or Google Docs.</p>
+      <p style="margin-top:26px; font-size:15px;">Thank you for taking the time. ❤️</p>
+    </div>
+    <div class="summary-wrap" id="answersSummary"></div>
+  </div>
+
+</div>
+
+<script>
+/* ============ STATE ============ */
+const candidates = [
+  {id:'A', name:'Candidate A', tag:'The Safe Bet', role:'Senior Data Engineer', exp:'4 years',
+   skills:['Python','SQL','AWS','Airflow','Spark','dbt','Snowflake','Docker'],
+   detail:'Currently at a large international tech company, previously at another large corporation (2 years each). CV is technically strong but generic — most bullet points describe responsibilities rather than measurable outcomes. LinkedIn barely active, no obvious connection to smartclip\'s world.'},
+  {id:'B', name:'Candidate B', tag:'The Curious Builder', role:'Data Engineer', exp:'2 years',
+   skills:['Python','SQL','AWS','PostgreSQL','Docker','dbt'],
+   detail:'Works at a 60-person SaaS company, helped rebuild its data pipeline over 2 years. No professional Airflow — but built a personal data platform with Airflow, a real-time public-transport data pipeline, publishes documentation, active GitHub repos. Follows smartclip and recently engaged with one of our engineering posts.'},
+  {id:'C', name:'Candidate C', tag:'The Career Switcher', role:'Software Engineer', exp:'5 years total, 18 months in data infra',
+   skills:['Python','SQL','Docker','AWS','Kubernetes'],
+   detail:'Started as a Backend Engineer; over the last 18 months, roughly 40% of the work involved data pipelines and infrastructure. Few formal "Data Engineer" titles, but several advanced Data Engineering courses, a strong technical portfolio, and excellent references from past managers.'},
+  {id:'D', name:'Candidate D', tag:'The Community Player', role:'Data Engineer', exp:'3 years',
+   skills:['Python','SQL','AWS','Airflow','Spark','dbt','Kafka','Snowflake'],
+   detail:'Three companies in three years (11 / 13 / 12 months). CV is technically very strong with several measurable achievements. Very active in the data engineering community: writes articles, gives meetup talks, contributes to open source, active on LinkedIn.'},
+  {id:'E', name:'Candidate E', tag:'The Potential', role:'Junior Data Analyst', exp:'1.5 years',
+   skills:['Python','SQL','BigQuery','dbt','Tableau'],
+   detail:'MSc Computer Science, thesis on distributed data processing. No professional AWS/Airflow. University project: distributed system handling several million records, plus a 6-month internship on a data engineering team. Cover letter: "I\'ve been trying to move into Data Engineering for the past year and have deliberately built projects outside of work to close the experience gap."'}
+];
+
+const STATE = {
+  selectedOrder:[],
+  privacyPrinciple:'',
+  reasoning:'',
+  criteria:[{title:'',why:''},{title:'',why:''},{title:'',why:''}],
+  aiHelp:'', aiNotDelegate:'', aiCheck:'',
+  outreach:'',
+  aiPrompt:'', aiSent:'', aiChanged:'',
+  candidateReply:'',
+  expWhat:'', expWhenBad:'',
+  aiPrivacyUse:null,
+  pProvide:'', pLeaveOut:'', pCheck:'',
+  pWhyNot:'', pOtherTask:'',
+  improveWhat:'', improveTask:'', improveWhy:''
+};
+
+const STEPS = ['intro','ai-policy','m1-candidates','m1-reasoning','m1-ai','m2-outreach','m2-ai','m3-experience','m3-ai','m4-improve','final'];
+const MISSION_OF_STEP = {2:1,3:1,4:1, 5:2,6:2, 7:3,8:3, 9:4};
+let current = 0;
+let unsaved = false;
+
+/* ============ NAVIGATION ============ */
+function goTo(index){
+  document.getElementById('screen-'+STEPS[current]).classList.remove('active');
+  current = index;
+  document.getElementById('screen-'+STEPS[current]).classList.add('active');
+  renderPath();
+  if(STEPS[current] === 'final'){ renderSummary(); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function renderPath(){
+  const labels = [['1','SCREEN'],['2','SOURCE'],['3','EXPERIENCE'],['4','IMPROVE']];
+  const activeMission = MISSION_OF_STEP[current] || (STEPS[current]==='final' ? 5 : 0);
+  let html = '';
+  labels.forEach((l,i)=>{
+    const num = i+1;
+    let cls = '';
+    if(activeMission > num) cls = 'done';
+    else if(activeMission === num) cls = 'active';
+    html += '<div class="path-node '+cls+'"><div class="path-line"></div><div class="path-dot">'+l[0]+'</div><div class="path-label">'+l[1]+'</div></div>';
+  });
+  document.getElementById('pathTrack').innerHTML = html;
+}
+
+/* ============ MISSION 1: CANDIDATES ============ */
+function renderCandidates(){
+  const grid = document.getElementById('candidateGrid');
+  grid.innerHTML = candidates.map(c=>{
+    const rank = STATE.selectedOrder.indexOf(c.id);
+    const selected = rank !== -1;
+    return '<div class="candidate '+(selected?'selected':'')+'" onclick="toggleCandidate(\''+c.id+'\')">'+
+      '<div class="rank-badge">'+(selected? (rank+1) : '')+'</div>'+
+      '<div class="cand-top"><div><div class="cand-name">'+c.name+'</div><div class="cand-tag">'+c.tag+'</div></div></div>'+
+      '<div class="cand-role">'+c.role+' · '+c.exp+'</div>'+
+      '<div class="chip-row">'+c.skills.map(s=>'<span class="chip">'+s+'</span>').join('')+'</div>'+
+      '<div class="cand-detail"><p>'+c.detail+'</p></div>'+
+    '</div>';
+  }).join('');
+}
+
+function toggleCandidate(id){
+  const idx = STATE.selectedOrder.indexOf(id);
+  if(idx !== -1){
+    STATE.selectedOrder.splice(idx,1);
+  } else {
+    if(STATE.selectedOrder.length >= 3) return;
+    STATE.selectedOrder.push(id);
+  }
+  unsaved = true;
+  renderCandidates();
+  const btn = document.getElementById('btn-m1-candidates');
+  const note = document.getElementById('selectNote');
+  if(STATE.selectedOrder.length === 3){
+    btn.disabled = false;
+    note.innerHTML = '✓ 3 selected, ranking: '+STATE.selectedOrder.map((id,i)=>(i+1)+'. '+id).join(' · ');
+  } else {
+    btn.disabled = true;
+    note.innerHTML = 'Pick exactly <b>3</b> candidates — the order you click determines the ranking (1 = your first pick). Currently: '+STATE.selectedOrder.length+'/3';
+  }
+}
+
+/* ============ MISSION 1: CRITERIA ============ */
+function renderCriteria(){
+  const list = document.getElementById('criteriaList');
+  list.innerHTML = STATE.criteria.map((c,i)=>
+    '<div class="criterion-card">'+
+      '<div class="inputs">'+
+        '<input type="text" placeholder="Criterion" value="'+escapeHtml(c.title)+'" oninput="updateCriterion('+i+',\'title\',this.value)">'+
+        '<input type="text" placeholder="Why does it matter?" value="'+escapeHtml(c.why)+'" oninput="updateCriterion('+i+',\'why\',this.value)">'+
+      '</div>'+
+      '<button class="remove-btn" onclick="removeCriterion('+i+')" title="Remove">×</button>'+
+    '</div>'
+  ).join('');
+  document.getElementById('addCriterionBtn').style.display = STATE.criteria.length >= 5 ? 'none' : 'block';
+}
+function updateCriterion(i, field, val){ STATE.criteria[i][field] = val; unsaved = true; }
+function addCriterion(){ if(STATE.criteria.length < 5){ STATE.criteria.push({title:'',why:''}); renderCriteria(); } }
+function removeCriterion(i){ if(STATE.criteria.length > 1){ STATE.criteria.splice(i,1); renderCriteria(); } }
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+/* ============ SIMPLE TEXTAREA BINDINGS ============ */
+const bindings = {
+  'privacy-principle':'privacyPrinciple',
+  'input-reasoning':'reasoning', 'ai-help':'aiHelp', 'ai-not-delegate':'aiNotDelegate', 'ai-check':'aiCheck',
+  'outreach-msg':'outreach', 'ai-prompt':'aiPrompt', 'ai-sent':'aiSent', 'ai-changed':'aiChanged',
+  'candidate-reply':'candidateReply', 'exp-what':'expWhat', 'exp-when-bad':'expWhenBad',
+  'p-provide':'pProvide', 'p-leaveout':'pLeaveOut', 'p-check':'pCheck', 'p-why-not':'pWhyNot', 'p-other-task':'pOtherTask',
+  'improve-what':'improveWhat', 'improve-task':'improveTask', 'improve-why':'improveWhy'
+};
+Object.keys(bindings).forEach(id=>{
+  const el = document.getElementById(id);
+  if(el){ el.addEventListener('input', ()=>{ STATE[bindings[id]] = el.value; unsaved = true; }); }
+});
+
+/* ============ MISSION 3: AI PRIVACY TOGGLE ============ */
+function setAiPrivacy(val){
+  STATE.aiPrivacyUse = val;
+  unsaved = true;
+  document.getElementById('toggle-yes').classList.toggle('active', val === true);
+  document.getElementById('toggle-no').classList.toggle('active', val === false);
+  document.getElementById('privacy-yes-block').style.display = val === true ? 'block' : 'none';
+  document.getElementById('privacy-no-block').style.display = val === false ? 'block' : 'none';
+}
+
+window.addEventListener('beforeunload', function(e){
+  if(unsaved && current !== STEPS.indexOf('final')){
+    e.preventDefault(); e.returnValue = '';
+  }
+});
+
+/* ============ ANSWERS: SHARED DATA ============ */
+function esc(s){ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function getAnswerSections(){
+  const shortlist = STATE.selectedOrder.map((id,i)=>{
+    const c = candidates.find(x=>x.id===id);
+    return (i+1)+'. '+(c ? c.name+' — '+c.tag : id);
+  }).join('\n');
+  const critText = STATE.criteria.filter(c=>c.title||c.why).map(c=>'• '+(c.title||'(untitled)')+' — '+(c.why||'')).join('\n');
+
+  const m3items = [
+    ['What do you do now? (step by step)', STATE.expWhat],
+    ['When does a mistake become a bad candidate experience?', STATE.expWhenBad],
+    ['Would you use AI for the reschedule message?', STATE.aiPrivacyUse===true?'Yes':STATE.aiPrivacyUse===false?'No':'']
+  ];
+  if(STATE.aiPrivacyUse === true){
+    m3items.push(['What would you provide?', STATE.pProvide]);
+    m3items.push(['What would you leave out?', STATE.pLeaveOut]);
+    m3items.push(['What would you check before sending?', STATE.pCheck]);
+  } else if(STATE.aiPrivacyUse === false){
+    m3items.push(['Why not?', STATE.pWhyNot]);
+    m3items.push(['Which other task WOULD you use AI for?', STATE.pOtherTask]);
+  }
+
+  return [
+    { title:'Before we start', items:[
+      ['What\u2019s the one thing you\u2019d never do with real candidate data in a public AI tool — and why?', STATE.privacyPrinciple]
+    ]},
+    { title:'Mission 1 · Screen', items:[
+      ['Shortlist, ranked', shortlist],
+      ['Why these three, in this order?', STATE.reasoning],
+      ['Screening criteria', critText],
+      ['Where AI could help screening 50 applications', STATE.aiHelp],
+      ['What would you NOT delegate to AI?', STATE.aiNotDelegate],
+      ['What would you check before putting candidate info into an AI tool?', STATE.aiCheck]
+    ]},
+    { title:'Mission 2 · Source', items:[
+      ['LinkedIn outreach message', STATE.outreach],
+      ['AI prompt used', STATE.aiPrompt],
+      ['What was actually sent to the candidate', STATE.aiSent],
+      ['What changed, and why', STATE.aiChanged],
+      ['Reply to the candidate\u2019s follow-up question', STATE.candidateReply]
+    ]},
+    { title:'Mission 3 · Experience', items:m3items },
+    { title:'Mission 4 · Improve', items:[
+      ['What do you actually do?', STATE.improveWhat],
+      ['Automation idea', STATE.improveTask],
+      ['Why that one?', STATE.improveWhy]
+    ]}
+  ];
+}
+
+/* ---- on-screen summary ---- */
+function renderSummary(){
+  const sections = getAnswerSections();
+  const html = sections.map(s=>{
+    let h = '<div class="summary-heading">'+esc(s.title)+'</div>';
+    h += s.items.map(([label,val])=>{
+      const v = (val||'').toString().trim();
+      return '<p class="summary-q">'+esc(label)+'</p><p class="summary-a'+(v?'':' empty')+'">'+esc(v||'Not answered')+'</p>';
+    }).join('');
+    return h;
+  }).join('');
+  document.getElementById('answersSummary').innerHTML = html;
+  unsaved = false;
+}
+
+/* ---- Word document download ---- */
+function downloadDoc(){
+  const sections = getAnswerSections();
+  const content = sections.map(s=>{
+    let h = '<p style="font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#E2001A;margin:26px 0 6px 0;">'+esc(s.title)+'</p>';
+    h += s.items.map(([label,val])=>{
+      const v = (val||'').toString().trim();
+      const style = v
+        ? 'font-family:Arial,sans-serif;font-size:13px;color:#222222;margin:0 0 4px 0;'
+        : 'font-family:Arial,sans-serif;font-size:13px;color:#B0B0B0;font-style:italic;margin:0 0 4px 0;';
+      return '<p style="font-family:Arial,sans-serif;font-size:14px;font-weight:bold;color:#0A0A0A;margin:14px 0 2px 0;">'+esc(label)+'</p>'+
+        '<p style="'+style+'">'+esc(v || 'Not answered')+'</p>';
+    }).join('');
+    return h;
+  }).join('');
+
+  const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'+
+    '<head><meta charset="utf-8"><title>smartclip Recruiting Challenge — Answers</title></head>'+
+    '<body style="font-family:Arial,sans-serif;">'+
+    '<h1 style="font-family:Arial,sans-serif;color:#0A0A0A;font-size:24px;margin-bottom:2px;">smartclip Europe GmbH</h1>'+
+    '<p style="font-family:Arial,sans-serif;color:#68696C;font-size:12px;margin-top:0;">Recruiting Challenge — Answers · '+new Date().toLocaleString()+'</p>'+
+    '<hr style="border:none;border-top:1px solid #E6E6E6;margin:16px 0;">'+
+    content+
+    '</body></html>';
+
+  const blob = new Blob([doc], {type:'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'smartclip-recruiting-challenge-answers.doc';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============ INIT ============ */
+renderCandidates();
+renderCriteria();
+renderPath();
+</script>
+</body>
+</html>
